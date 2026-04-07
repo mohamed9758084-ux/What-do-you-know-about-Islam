@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>منصة محمد التعليمية 🎉</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to right, #1e1e1e, #2c3e50);
+    color: white;
+}
+
+.container {
+    margin-top: 30px;
+}
+
+input, button {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    background: #28a745;
+    color: white;
+    cursor: pointer;
+}
+
+#timer {
+    font-size: 20px;
+    color: yellow;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📖 منصة محمد التعليمية الإسلامية</h1>
+    <p>اختبر معلوماتك الدينية 👇</p>
+
+    <input type="text" id="name" placeholder="اكتب اسمك"><br>
+    <button onclick="startQuiz()">ابدأ</button>
+
+    <h2 id="timer"></h2>
+
+    <div id="quiz"></div>
+</div>
+
+<script>
+
+// 🔊 أصوات
+let correctSound = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
+let wrongSound = new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
+
+// الأسئلة
+let questions = [
+{q:"كم عدد أركان الإسلام؟",a:"5"},
+{q:"كم عدد أركان الإيمان؟",a:"6"},
+{q:"من هو أول نبي؟",a:"ادم"},
+{q:"من هو خاتم الأنبياء؟",a:"محمد"},
+{q:"ما اسم كتاب المسلمين؟",a:"القران"},
+{q:"كم عدد الصلوات المفروضة؟",a:"5"},
+{q:"ما هي أول سورة؟",a:"الفاتحة"},
+{q:"أطول سورة؟",a:"البقرة"},
+{q:"شهر الصيام؟",a:"رمضان"},
+{q:"عدد أجزاء القرآن؟",a:"30"},
+{q:"اسم قبلة المسلمين؟",a:"الكعبة"},
+{q:"النبي الذي ابتلعه الحوت؟",a:"يونس"},
+{q:"أول مؤذن؟",a:"بلال"},
+{q:"عدد السور؟",a:"114"},
+{q:"النبي الذي كلمه الله؟",a:"موسى"},
+{q:"زوجة فرعون الصالحة؟",a:"اسية"},
+{q:"الصديق؟",a:"ابو بكر"},
+{q:"ليلة نزول القرآن؟",a:"ليلة القدر"},
+{q:"الصلاة الوسطى؟",a:"العصر"},
+{q:"غار نزول الوحي؟",a:"حراء"},
+{q:"مدينة الكعبة؟",a:"مكة"},
+{q:"عدد أيام الهجري؟",a:"354"},
+{q:"اسم والد النبي؟",a:"عبدالله"},
+{q:"اسم أم النبي؟",a:"امنة"},
+{q:"تكبيرات العيد الأولى؟",a:"7"}
+];
+
+// متغيرات
+let score = 0;
+let current = 0;
+let selectedQuestions = [];
+let timeLeft = 10;
+let timer;
+
+// 🔀 خلط الأسئلة
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+// 🚀 بدء اللعبة
+function startQuiz() {
+    selectedQuestions = shuffle(questions).slice(0, 10); // 10 أسئلة عشوائية
+    score = 0;
+    current = 0;
+    showQuestion();
+}
+
+// عرض السؤال
+function showQuestion() {
+    if (current >= selectedQuestions.length) {
+        endGame();
+        return;
+    }
+
+    let q = selectedQuestions[current];
+
+    document.getElementById("quiz").innerHTML = `
+        <h2>${current+1}) ${q.q}</h2>
+        <input type="text" id="answer">
+        <br>
+        <button onclick="checkAnswer()">التالي</button>
+    `;
+
+    startTimer();
+}
+
+// ⏳ التايمر
+function startTimer() {
+    timeLeft = 10;
+    document.getElementById("timer").innerText = "⏳ الوقت: " + timeLeft;
+
+    clearInterval(timer);
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = "⏳ الوقت: " + timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            wrongSound.play();
+            current++;
+            showQuestion();
+        }
+    }, 1000);
+}
+
+// ✅ فحص الإجابة
+function checkAnswer() {
+    clearInterval(timer);
+
+    let user = document.getElementById("answer").value.trim().toLowerCase();
+    let correct = selectedQuestions[current].a.toLowerCase();
+
+    if (user === correct) {
+        correctSound.play();
+        score++;
+    } else {
+        wrongSound.play();
+    }
+
+    current++;
+    showQuestion();
+}
+
+// 🏁 النهاية
+function endGame() {
+    let percentage = (score / selectedQuestions.length) * 100;
+    let grade = "";
+
+    if (percentage >= 80) grade = "ممتاز 🎖️";
+    else if (percentage >= 50) grade = "جيد 👍";
+    else grade = "ضعيف 😢";
+
+    document.getElementById("quiz").innerHTML = `
+        <h2>يا ${document.getElementById("name").value}</h2>
+        <h3>نتيجتك: ${score}/${selectedQuestions.length}</h3>
+        <h2>${grade}</h2>
+    `;
+
+    document.getElementById("timer").innerText = "";
+}
+
+</script>
+
+</body>
+</html>
